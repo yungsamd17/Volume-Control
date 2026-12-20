@@ -1,5 +1,7 @@
 # <img src="extension/src/icons/64.png" width="38" align="left" /> Volume Control
 
+[![Test](https://github.com/yungsamd17/Volume-Control/actions/workflows/test.yml/badge.svg)](https://github.com/yungsamd17/Volume-Control/actions/workflows/test.yml)
+
 **Volume Control** allows you to set volume levels per tab in Chrome. You can boost volume is up to **200%** and you adjust it by **5%** per step on range slider. It remembers previously selected volume levels for each domain and use those when loading up the page again.
 
 
