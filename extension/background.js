@@ -1,64 +1,76 @@
-// Get platform specific interface object.
-let platform = chrome ? chrome : browser;
+// Service worker: coordinates tab capture and the offscreen audio document.
+// AudioContext does not exist in a service worker, so actual audio
+// processing lives in offscreen.js.
 
-// Per tab data.
-const tabs = [];
+const OFFSCREEN_URL = 'offscreen.html';
+let creatingOffscreen = null;
 
-// On runtime message received.
-platform.runtime.onMessage.addListener(function(request, sender, sendResponse) {
-    // Setup empty object if not called previously.
-    if (tabs[request.id] === undefined) {
-        tabs[request.id] = {};
+async function ensureOffscreen() {
+    const contexts = await chrome.runtime.getContexts({
+        contextTypes: ['OFFSCREEN_DOCUMENT'],
+        documentUrls: [chrome.runtime.getURL(OFFSCREEN_URL)]
+    });
+    if (contexts.length > 0) return;
+    if (!creatingOffscreen) {
+        creatingOffscreen = chrome.offscreen.createDocument({
+            url: OFFSCREEN_URL,
+            reasons: ['USER_MEDIA'],
+            justification: 'Process captured tab audio to adjust its volume.'
+        }).finally(() => { creatingOffscreen = null; });
     }
+    await creatingOffscreen;
+}
 
-    // If volume is default disable everything.
-    if (request.volume == 100) {
-        if (tabs[request.id].audioContext !== undefined) {
-            tabs[request.id].audioContext.close();
-        }
-        if (tabs[request.id].mediaStream !== undefined) {
-            tabs[request.id].mediaStream.getAudioTracks()[0].stop();
-        }
-        tabs[request.id] = {};
+function sendToOffscreen(message) {
+    return chrome.runtime.sendMessage({ target: 'offscreen', ...message });
+}
 
+async function setVolume(tabId, volume) {
+    if (volume === 100) {
+        await ensureOffscreen().catch(() => {});
+        await sendToOffscreen({ type: 'stop', tabId }).catch(() => {});
+        return;
+    }
+    await ensureOffscreen();
+    // Ask the offscreen document first: if this tab is already captured,
+    // it only needs the new gain value, no new stream id.
+    const existing = await sendToOffscreen({ type: 'set-gain', tabId, volume }).catch(() => null);
+    if (existing && existing.ok) return;
+    const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tabId });
+    await sendToOffscreen({ type: 'start', tabId, streamId, volume });
+}
+
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.target === 'offscreen') return;
+    if (request.type === 'set-volume' && typeof request.id === 'number') {
+        setVolume(request.id, request.volume)
+            .then(() => sendResponse({ ok: true }))
+            .catch((error) => sendResponse({ ok: false, error: String(error) }));
         return true;
     }
+});
 
-    // If volume given map it from 0-100 to 0-1 and scale it exponentially.
-    if (request.volume) {
-        request.volume = Math.pow((request.volume / 100), 2);
-    }
+// Clean up captured audio when a tab closes.
+chrome.tabs.onRemoved.addListener((tabId) => {
+    sendToOffscreen({ type: 'stop', tabId }).catch(() => {});
+});
 
-    // Initialize API.
-    if (tabs[request.id].audioContext === undefined) {
-        // Get audio context.
-        tabs[request.id].audioContext = new(window.AudioContext || window.webkitAudioContext)();
-        // Start tab audio capture.
-        platform.tabCapture.capture({ audio: true, video: false }, function(stream) {
-            if (stream === null) {
-                tabs[request.id].audioContext.close();
-                tabs[request.id].audioContext = undefined;
-                return;
-            }
-            // Get media source.
-            tabs[request.id].mediaStream = stream;
-            let source = tabs[request.id].audioContext.createMediaStreamSource(tabs[request.id].mediaStream);
-            // Create gain filter.
-            tabs[request.id].gainFilter = tabs[request.id].audioContext.createGain();
-            // Connect gain filter to the source.
-            source.connect(tabs[request.id].gainFilter);
-            // Connect the gain filter to the output destination.
-            tabs[request.id].gainFilter.connect(tabs[request.id].audioContext.destination);
-            // Apply volume.
-            if (request.volume) {
-                tabs[request.id].gainFilter.gain.value = request.volume;
-            }
-        });
+// Reapply a remembered per-domain volume after navigation. Tab capture
+// needs an activeTab grant, so this succeeds only while the grant for
+// the tab is still valid; failures are ignored silently.
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+    if (changeInfo.status !== 'complete' || !tab.url) return;
+    let domain;
+    try {
+        domain = new URL(tab.url).hostname;
+    } catch {
+        return;
     }
-    // If volume is given and stream already present.
-    if (request.volume !== undefined && tabs[request.id].mediaStream !== undefined) {
-        tabs[request.id].gainFilter.gain.value = request.volume;
+    if (!domain) return;
+    const items = await chrome.storage.sync.get(domain);
+    const volume = items[domain];
+    if (typeof volume === 'number' && volume !== 100) {
+        setVolume(tabId, volume).catch(() => {});
+        chrome.action.setBadgeText({ text: String(volume), tabId }).catch(() => {});
     }
-
-    return true;
 });
