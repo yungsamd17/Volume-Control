@@ -1,6 +1,8 @@
 # <img src="extension/src/icons/64.png" width="38" align="left" /> Volume Control
 
-**Volume Control** allows you to set volume levels per tab in Chrome. You can boost volume is up to **200%** and you adjust it by **5%** per step on range slider. It remembers preveously selected volume levels for each domain and use those when loading up the page again.
+[![Test](https://github.com/yungsamd17/Volume-Control/actions/workflows/test.yml/badge.svg)](https://github.com/yungsamd17/Volume-Control/actions/workflows/test.yml)
+
+**Volume Control** allows you to set volume levels per tab in Chrome. You can boost volume is up to **200%** and you adjust it by **5%** per step on range slider. It remembers previously selected volume levels for each domain and use those when loading up the page again.
 
 
 
@@ -20,6 +22,8 @@ Here is a short guide how to install an unpacked extension on **Google Chrome or
 
 4. Click on the `Load unpacked` button and select the directory where the extension is placed.
 5. Done, Enjoy.
+
+Want to help improve it? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 
 ### Credits

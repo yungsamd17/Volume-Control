@@ -88,7 +88,7 @@ body {
     outline: none;
     border-radius: 4px;
     height: 10px;
-    background-color: var(--secondary);
+    background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 50%), var(--secondary) var(--fill, 50%), var(--secondary) 100%);
 }
 
 .volume-range::-webkit-slider-thumb {
@@ -139,4 +139,14 @@ body {
     background-color: var(--accent);
     outline: none;
     box-shadow: 0 0 0 7px var(--accent-active-focus);
+}
+.reset-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.reset-icon {
+    flex: none;
 }

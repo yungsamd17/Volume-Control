@@ -1,0 +1,28 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - name: Package extension
+        run: |
+          cd extension
+          zip -r ../Volume-Control.zip . -x '*.DS_Store'
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Volume-Control.zip
+          generate_release_notes: true
