@@ -5,8 +5,13 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     const domain = VolumeControlShared.domainFromUrl(tab.url);
 
+    function paintTrail(value) {
+        rangeInput.style.setProperty('--fill', (value / 2) + '%');
+    }
+
     function updateVolume(value) {
         valueDiv.textContent = value + '%';
+        paintTrail(value);
         chrome.runtime.sendMessage({ type: 'set-volume', id: tab.id, volume: value });
         chrome.action.setBadgeText({ text: value === 100 ? '' : String(value), tabId: tab.id });
         if (domain) {
@@ -33,6 +38,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     }
     rangeInput.value = volume;
     valueDiv.textContent = volume + '%';
+    paintTrail(volume);
     if (volume !== 100) {
         updateVolume(volume);
     }
