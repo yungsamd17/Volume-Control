@@ -55,3 +55,42 @@ RedKenrok/Browser-TabVolume, kept small and dependency-free.
 - Bump `version` in `extension/manifest.json` and `package.json`
   together for releases, and update the README download notes if the
   install steps change.
+
+## Commit messages
+
+Use Conventional Commits, same as the other repos:
+
+```
+type(scope): short imperative summary
+```
+
+- Types: `feat`, `fix`, `refactor`, `style`, `test`, `docs`, `chore`,
+  `ci`, `release`.
+- Scopes name the area touched: `popup`, `background`, `offscreen`,
+  `manifest`, `options`, `ci`, `agents`. Use plain `type:` only when a
+  change genuinely spans everything.
+- Examples: `feat(popup): add slider trail`, `fix(offscreen): stop
+  captured tracks on tab close`, `docs(agents): document commit format`,
+  `release: v2.0.0`.
+- No AI co-author trailers in commits. AI attribution stays in the PR
+  body only. Keep the commit body free of trailers unless asked.
+
+## Pull requests
+
+- Branch names follow `<type>/<short-description>`, for example
+  `feat/manifest-v3`.
+- PR title follows the commit format, `type(scope): summary`, since it
+  becomes the squash-merge commit message.
+- Body stays concise: what changed and why, bullet list of touched
+  areas, testing done. UI changes include a screenshot.
+- End the body with an AI attribution line stating exactly which model
+  and harness made the changes, in this exact format:
+
+  ```
+  Built with {model} in the {agent} harness.
+  ```
+
+  Example: `Built with Muse Spark 1.3 in the Muse harness.`
+
+- No AI attribution in GitHub Release notes, releases stay clean.
+- CI must pass before merging.
