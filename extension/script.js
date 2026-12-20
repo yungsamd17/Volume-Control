@@ -3,12 +3,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     const rangeInput = document.querySelector('.volume-range');
     const valueDiv = document.querySelector('.value');
 
-    let domain = null;
-    try {
-        domain = new URL(tab.url).hostname || null;
-    } catch {
-        domain = null;
-    }
+    const domain = VolumeControlShared.domainFromUrl(tab.url);
 
     function updateVolume(value) {
         valueDiv.textContent = value + '%';

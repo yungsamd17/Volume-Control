@@ -2,11 +2,7 @@
 
 const tabs = new Map();
 
-// Map slider percent to gain. The old squared curve made 200% into 4x
-// gain and clipped hard, so use a gentler curve plus a limiter below.
-function volumeToGain(volume) {
-    return Math.pow(volume / 100, 1.5);
-}
+const volumeToGain = VolumeControlShared.volumeToGain;
 
 async function startCapture(tabId, streamId, volume) {
     stopCapture(tabId);

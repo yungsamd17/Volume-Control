@@ -1,3 +1,5 @@
+importScripts('shared.js');
+
 // Service worker: coordinates tab capture and the offscreen audio document.
 // AudioContext does not exist in a service worker, so actual audio
 // processing lives in offscreen.js.
@@ -60,12 +62,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
 // the tab is still valid; failures are ignored silently.
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     if (changeInfo.status !== 'complete' || !tab.url) return;
-    let domain;
-    try {
-        domain = new URL(tab.url).hostname;
-    } catch {
-        return;
-    }
+    const domain = VolumeControlShared.domainFromUrl(tab.url);
     if (!domain) return;
     const items = await chrome.storage.sync.get(domain);
     const volume = items[domain];
