@@ -23,6 +23,8 @@ Here is a short guide how to install an unpacked extension on **Google Chrome or
 4. Click on the `Load unpacked` button and select the directory where the extension is placed.
 5. Done, Enjoy.
 
+Want to help improve it? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
 
 ### Credits
 
